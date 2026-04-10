@@ -115,8 +115,18 @@ Performed statistical tests to validate insights:
 | Recall     | ~59% ✅ |
 | Precision  | ~0.48  |
 
- Selected as **final model** for better risk detection
 
+##  Model Comparison
+
+| Model | Accuracy | Recall |
+|------|--------|--------|
+| Logistic Regression | 0.80 | 0.25 |
+| Decision Tree | 0.78 | 0.57 |
+| Random Forest | 0.77 | 0.59 |
+
+## 🏆 Final Model Selection
+
+Random Forest was selected as the final model because it achieved the highest recall (~59%), making it most effective in identifying high-risk customers, which is critical in credit risk applications.
 ---
 
 ##  Model Optimization
@@ -199,15 +209,12 @@ Where:
 - Improved decision accuracy  
 
 ---
+## 💡 Business Impact
 
-## 🏁 Final Results
-
-- Improved recall from **25% → ~59%**  
-- Reduced expected loss significantly  
-- Identified key risk drivers  
-- Built a complete decision framework  
-
----
+- Improved default detection from 25% → 59%
+- Reduced expected financial loss
+- Enabled data-driven credit approval decisions
+- Identified key risk drivers (repayment behavior)
 
 ## 🚀 Key Learnings
 
