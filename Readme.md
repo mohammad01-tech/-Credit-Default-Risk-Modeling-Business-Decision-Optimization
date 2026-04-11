@@ -1,239 +1,225 @@
-# 🏦 Credit Default Risk Modeling & Business Decision Optimization
+# 📊 Credit Default Risk Modeling & Decision Optimization
+
+##  Problem Statement
+
+Financial institutions face significant losses due to customer defaults. The challenge is not just predicting defaults, but making optimal lending decisions that balance:
+
+- Risk of financial loss  
+- Opportunity cost of rejecting good customers  
+
+##  Objectives
+
+- Predict Probability of Default (PD) for each customer  
+- Identify high-risk customers  
+- Determine optimal approval thresholds  
+- Minimize expected financial loss  
+- Recommend a data-driven credit strategy  
 
 ---
 
-## 📌 Project Overview
+##  Dataset Overview
 
-This project builds an **end-to-end credit risk modeling system** to predict customer default and optimize lending decisions.
+- **Dataset:** UCI Credit Card Default Dataset  
+- **Total Customers:** 30,000  
 
-The solution combines:
+### Features
 
--  Machine Learning models  
--  Statistical validation  
--  Business decision strategies  
--  Expected loss optimization  
+- **Demographics:** AGE, SEX, EDUCATION  
+- **Financials:** LIMIT_BAL, BILL_AMT  
+- **Behavior:** PAY_X (repayment history)  
 
- **Goal:** Minimize financial risk while maximizing loan approvals
+###  Target Variable
 
----
-
-##  Business Problem
-
-A financial institution is experiencing a steady increase in credit card defaults, leading to rising financial losses and increased risk exposure. Traditional rule-based credit approval systems are no longer sufficient to accurately assess customer risk, especially with a growing and diverse customer base.
-
-The bank needs a data-driven solution to proactively manage credit risk by analyzing customer demographics, credit behavior, and repayment history. The objective is not only to predict potential defaulters but also to support smarter lending decisions that balance profitability with risk control.
-
-Key challenges include:
-
-Predict which customers are likely to default in the next billing cycle
-Identify high-risk customer segments based on behavioral and financial patterns
-Optimize approval and rejection decisions using probability-based risk scoring
-Minimize expected financial losses while maintaining a healthy approval rate
-Improve overall credit portfolio quality through data-driven insights
-
--  The ultimate goal is to build a robust credit risk framework that enables the institution to make informed, scalable, and profitable lending decisions.
+- **default.payment.next.month**
+  - `1 = Default`
+  - `0 = No Default`
 
 ---
 
-##  Dataset
+##  Data Preparation & Feature Engineering
 
--  **Source:** UCI Credit Card Dataset  
--  **Records:** 30,000 customers  
--  **Features:** 25 variables  
--  **Target:** `default.payment.next.month`  
+### ✔ Data Cleaning
 
-###  Key Insights:
+- Corrected invalid categories in:
+  - EDUCATION  
+  - MARRIAGE  
+- Removed unnecessary column:
+  - ID  
 
-- Default rate: **22.12%**  
-- No missing values  
-- Includes:
-  - Demographics  
-  - Credit usage  
-  - Repayment history  
+### ✔ Feature Engineering
 
----
+- Created **Utilization Ratio**  
+utilization = BILL_AMT1 / LIMIT_BAL
 
-##  Data Preprocessing
+- Handled outliers using capping  
 
-- Removed irrelevant feature: `ID`  
-- Cleaned categorical variables (`EDUCATION`, `MARRIAGE`)  
-- Applied **One-Hot Encoding**  
-- Created new feature:
-  -  **Credit Utilization Ratio**
+### ✔ Encoding
+
+- Applied one-hot encoding for:
+  - SEX  
+  - EDUCATION  
+  - MARRIAGE  
 
 ---
 
-##  Exploratory Data Analysis (EDA)
+##  Statistical Risk Validation
 
-###  Key Findings:
+### 🔹 Repayment Behavior (PAY_0)
 
-- `PAY_0` (repayment delay) is the **strongest predictor**  
-- Lower credit limit → higher default risk  
-- Higher utilization → increased risk  
-- Older customers show slightly higher default probability  
+- Strong association with default  
+- Chi-square test → **p-value ≈ 0**  
 
-![](images/default_vs_pay_delay.png)
-![](images/output.png)
-![](images/roc_curve.png)
+ Delayed payments → higher default risk  
+
+![Repayment Behavior](images/default_vs_pay_delay.png)
 ---
 
-##  Statistical Validation
+### 🔹 Credit Limit (LIMIT_BAL)
 
-Performed statistical tests to validate insights:
+- Correlation with default: **-0.15**  
 
-- ✅ **Chi-Square Test** → Strong dependency with default  
-- ✅ **Correlation Analysis**  
-- ✅ **T-Test** → Significant differences between groups  
+ Higher limit → lower risk  
 
- Confirms that patterns are **statistically significant**
-
+![Credit Limit vs Default Rate](images/CREDITLIMITSYSTEM.png)
 ---
 
-##  Models Used
+### 🔹 Utilization Ratio
 
-### 🔹 Logistic Regression (Baseline)
+- Positive correlation with default  
 
-- Accuracy: ~80%  
-- ROC-AUC: ~0.72  
-- Recall (Default): ❌ 25%  
-
+ Higher usage → higher risk  
+![](images/CREDIT_UTILIZATION_SEGMENT.png)
 ---
 
-### 🔹 Decision Tree
+### 🔹 T-Test
 
-- Applied pruning  
-- Improved interpretability  
-- Limited recall improvement  
+- Significant difference between defaulters & non-defaulters  
 
----
+ Financial strength matters  
 
-### 🔹 Random Forest (Final Model)
+## Model Development & Evaluation
 
-| Metric     | Value   |
-|------------|--------|
-| Accuracy   | ~77%   |
-| Recall     | ~59% ✅ |
-| Precision  | ~0.48  |
+| Model                         | Accuracy | Recall (Defaulters) | ROC-AUC |
+| ----------------------------- | -------- | ------------------- | ------- |
+| Logistic Regression           | ~80%     | ~25%                | ~0.72   |
+| Decision Tree (Baseline)      | ~72%     | ~40%                | —       |
+| Decision Tree (Pruned)        | ~82%     | ~36%                | —       |
+| Decision Tree (Balanced)      | ~76–78%  | ~56–57%             | —       |
+| ✅ Random Forest (Final Model) | ~77%     | ~59%                | ~0.77   |
 
+![](images/roc_curve2.png)
+##  Key Insight
 
-##  Model Comparison
-
-| Model | Accuracy | Recall |
-|------|--------|--------|
-| Logistic Regression | 0.80 | 0.25 |
-| Decision Tree | 0.78 | 0.57 |
-| Random Forest | 0.77 | 0.59 |
-
-## 🏆 Final Model Selection
-
-Random Forest was selected as the final model because it achieved the highest recall (~59%), making it most effective in identifying high-risk customers, which is critical in credit risk applications.
----
-
-##  Model Optimization
-
-### 🔹 Hyperparameter Tuning
-
-Used `GridSearchCV`:
-
-- `max_depth = 6`  
-- `n_estimators = 100`  
+- Accuracy alone is misleading  
+- Recall is critical in risk modeling  
 
 ---
 
-### 🔹 Cross-Validation
-
-- ROC-AUC ≈ **0.77**  
-
-  Ensures model robustness and generalization
-
----
-
-##  Feature Importance
-
-###  Top Predictors:
-
-- `PAY_0` (repayment delay) 🔥  
-- `BILL_AMT1`  
-- `LIMIT_BAL`  
-- `AGE`  
-
- **Key Insight:**  
-Past repayment behavior is the strongest indicator of default
+##  Key Drivers of Default Risk
 
 ![](images/features.png)
 
----
+### Top Features (Random Forest)
 
-##  Threshold Optimization (Key Highlight)
+- PAY_0 (Repayment delay)  
+- BILL_AMT1  
+- AGE  
+- LIMIT_BAL  
+- Payment history variables  
 
-Default threshold (**0.5**) resulted in poor recall.
-
-###  Optimized Threshold = **0.3**
-
-| Metric   | Before | After |
-|----------|--------|-------|
-| Recall   | 0.25   | 0.47+ |
-| Accuracy | 0.81   | 0.80  |
-
-  Significantly improved detection of risky customers
+ **Insight:** Repayment behavior is the strongest predictor  
 
 ---
 
-##  Business Decision Strategy
+## Threshold Optimization
 
-###  Decision Rule:
+Default threshold (0.5) was not optimal.
 
-- If **Probability ≥ Threshold** → ❌ Reject  
-- Else → ✅ Approve  
+| Threshold | Recall | Business Impact |
+|----------|--------|----------------|
+| 0.5      | Low    | Misses defaulters |
+| 0.3      | Medium | Balanced |
+| 0.2      | High   | Better risk detection |
 
-###  Outcome:
+ Lower threshold → better identification of risky customers  
 
-- Reduced risky approvals  
-- Improved credit allocation  
-- Data-driven decision-making  
+## 💰 Expected Loss Estimation
 
----
+### Formula
+  Expected Loss = PD × Exposure × LGD
 
-##  Expected Loss Analysis
+ 
+### Where:
 
-###  Formula:
-          Expected Loss = PD × Credit Limit × LGD
-
-Where:
 - **PD** = Probability of Default  
-- **LGD** = Loss Given Default  
+- **Exposure** = LIMIT_BAL  
+- **LGD** = 50%  
 
-### ✅ Result:
+### Results
 
-- Significant reduction in financial risk  
-- Improved decision accuracy  
+| Scenario | Expected Loss |
+|----------|-------------|
+| Threshold = 0.3 | ~6.19 Million |
+| Threshold = 0.2 | ~3.74 Million |
 
----
-## 💡 Business Impact
-
-- Improved default detection from 25% → 59%
-- Reduced expected financial loss
-- Enabled data-driven credit approval decisions
-- Identified key risk drivers (repayment behavior)
-
-## 🚀 Key Learnings
-
-- Importance of **recall in risk problems**  
-- Handling **imbalanced datasets**  
-- Trade-off between **precision & recall**  
-- Business impact of ML models  
-- **Threshold tuning > model change**  
+ ~40% reduction in expected loss  
 
 ---
 
-## 📂 Project Structure
+##  Business Decision Framework
 
-![](images/1.png)
+### Risk-Based Segmentation
+
+| Risk Level | PD Range | Action |
+|-----------|---------|--------|
+| Low       | < 0.2   | Approve |
+| Medium    | 0.2–0.6 | Conditional Approval |
+| High      | > 0.6   | Reject |
 
 ---
 
+###  Strategy Insights
 
+- Prioritize recall over accuracy  
+- Lower thresholds reduce losses  
+- Use tiered decision-making instead of binary approval  
 
-**Built an end-to-end Credit Default Risk Model on 30K+ customers using Logistic Regression, Decision Tree, and Random Forest, improving default detection from 25% to 59%. Applied threshold optimization and expected loss analysis to reduce financial risk and enable data-driven credit decisions.**
+##  Final Model Selection
+
+###  - Random Forest
+
+**Why?**
+
+- Highest recall (~59%)  
+- Strong ROC-AUC (~0.77)  
+- Stable performance  
+
+👉 Best for risk-sensitive decision making  
 
 ---
+
+##  Final Recommendations
+
+- Deploy Random Forest model  
+- Use optimized threshold (0.2 – 0.3)  
+- Implement risk-based approval system  
+
+### Continuously Monitor:
+
+- Model performance  
+- Default trends  
+- Data drift  
+
+---
+
+##  Project Impact
+
+- ✔ Improved detection of high-risk customers  
+- ✔ Reduced expected loss by ~40%  
+- ✔ Built an end-to-end decision system  
+
+---
+
+##  Final Summary
+
+A machine learning-based credit risk model was developed to improve default detection and optimize lending decisions. By combining predictive modeling with threshold optimization and business rules, the system significantly reduces financial risk while enabling smarter approvals.  
